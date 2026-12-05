@@ -347,7 +347,9 @@ export default function AnalysisScreen() {
                     <View style={styles.aiStatusRow}>
                         <View style={[styles.aiDot, (forecastSource === 'mock_fallback' || !!error) && { backgroundColor: '#f59e0b' }]} />
                         <Text style={styles.aiStatusText}>
-                            {forecastSource === 'real_history' && !error ? 'Forecast provider đã sẵn sàng' : 'Chế độ mô phỏng dự phòng'}
+                            {forecastSource === 'sample' ? 'Dự báo 24 giờ từ dữ liệu mẫu'
+                                : forecastSource === 'real_history' ? 'Dự báo từ lịch sử đo'
+                                : 'Chế độ mô phỏng dự phòng'}
                         </Text>
                     </View>
                     <View style={styles.aiMetrics}>

@@ -36,11 +36,11 @@ export const ForecastProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const [error, setError] = useState<string | null>(null);
 
     const flaskProvider = useMemo(() => {
-        const apiUrl = config.forecastApiUrl?.trim();
+        const apiUrl = config.forecastApiUrl?.trim() || config.apiBaseUrl.trim();
         return apiUrl && isForecastUrlAllowed(apiUrl)
             ? new FlaskForecastProvider(apiUrl, config.forecastModel || 'xgboost')
             : null;
-    }, [config.forecastApiUrl, config.forecastModel]);
+    }, [config.forecastApiUrl, config.apiBaseUrl, config.forecastModel]);
 
     const applyMockFallback = useCallback(() => {
         setPredictions(mockPredictions);
@@ -63,6 +63,9 @@ export const ForecastProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 applyMockFallback();
                 return;
             }
+            if (!flaskProvider) {
+                throw new Error('Kiểm tra địa chỉ Forecast API trong Cấu hình Server API. Bản phát hành yêu cầu HTTPS.');
+            }
             let history: PowerReading[] | undefined;
             if (client && client.isReady()) {
                 try {
@@ -72,24 +75,18 @@ export const ForecastProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 }
             }
 
-            if (flaskProvider) {
-                const bundle = await flaskProvider.getForecastBundle(history);
-                setPredictions(bundle.predictions);
-                setAnomalies(bundle.anomalies);
-                setInsights(bundle.insights);
-                setForecastSource(bundle.dataMode);
-                setHistoryHourlyRows(bundle.historyHourlyRows);
-
-                try {
-                    const info = await flaskProvider.getModelInfo();
-                    setModelInfo(info);
-                } catch (infoErr) {
-                    console.warn('Failed to fetch model info:', infoErr);
-                }
-                return;
+            const bundle = await flaskProvider.getForecastBundle(history);
+            setPredictions(bundle.predictions);
+            setAnomalies(bundle.anomalies);
+            setInsights(bundle.insights);
+            setForecastSource(bundle.dataMode);
+            setHistoryHourlyRows(bundle.historyHourlyRows);
+            try {
+                const info = await flaskProvider.getModelInfo();
+                setModelInfo(info);
+            } catch (infoErr) {
+                console.warn('Failed to fetch model info:', infoErr);
             }
-
-            applyMockFallback();
         } catch (providerError) {
             const rawMessage = providerError instanceof Error ? providerError.message : '';
             const message = /failed to fetch|abort|network/i.test(rawMessage)

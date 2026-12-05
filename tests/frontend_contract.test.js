@@ -107,7 +107,11 @@ test('user-facing room state is valid Vietnamese and critical controls are acces
 test('release forecast does not default to an insecure LAN endpoint', () => {
   const serverContext = read('src/contexts/SmartHomeServerContext.tsx');
   assert.match(serverContext, /EXPO_PUBLIC_FORECAST_API_URL/);
-  assert.match(serverContext, /__DEV__ \? DEFAULT_LOCAL_FORECAST_API_URL : ''/);
+  assert.doesNotMatch(serverContext, /DEFAULT_LOCAL_FORECAST_API_URL/);
+  const forecast = read('src/contexts/ForecastContext.tsx');
+  assert.match(forecast, /config\.forecastApiUrl\?\.trim\(\) \|\| config\.apiBaseUrl\.trim\(\)/);
+  assert.match(forecast, /isForecastUrlAllowed\(apiUrl\)/);
+  assert.match(read('src/screens/AnalysisScreen.tsx'), /forecastSource === 'sample' \? 'Dự báo 24 giờ từ dữ liệu mẫu'/);
 });
 
 test('mobile icon-only controls use the installed icon family and accessible labels', () => {

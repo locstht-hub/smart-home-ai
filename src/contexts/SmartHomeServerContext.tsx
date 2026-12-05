@@ -26,9 +26,8 @@ export const DEFAULT_LOCAL_API_URL = resolveDefaultLocalApiUrl(
     Platform.OS,
     process.env.EXPO_PUBLIC_LOCAL_API_URL,
 );
-export const DEFAULT_LOCAL_FORECAST_API_URL = 'http://172.16.50.47:5000';
 export const DEFAULT_FORECAST_API_URL = process.env.EXPO_PUBLIC_FORECAST_API_URL?.trim()
-    || (__DEV__ ? DEFAULT_LOCAL_FORECAST_API_URL : '');
+    || '';
 
 const defaultConfig: SmartHomeServerConfig = {
     apiBaseUrl: CLOUD_API_URL,

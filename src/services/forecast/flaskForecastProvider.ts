@@ -1,14 +1,9 @@
 import { AnomalyAlert, ForecastBundle, ForecastProvider, Insight, ModelInfo, PredictionPoint } from '../../types/forecast';
 import { PowerReading } from '../../types/smartHomeServer';
+import { selectTrustedForecastHistory } from './historyPolicy';
 
 export function checkHistorySufficiency(history?: PowerReading[]): boolean {
-    if (!history || history.length === 0) return false;
-    const validHours = history.filter(r => {
-        if (!r.timestamp || r.power_kw === null || r.power_kw === undefined) return false;
-        const t = new Date(r.timestamp).getTime();
-        return !isNaN(t);
-    });
-    return validHours.length >= 337;
+    return selectTrustedForecastHistory(history).length >= 337;
 }
 
 interface BackendModelInfo extends ModelInfo {
@@ -39,12 +34,12 @@ export class FlaskForecastProvider implements ForecastProvider {
     }
 
     private buildRequestBody(history?: PowerReading[]): any {
-        const hasEnoughData = checkHistorySufficiency(history);
-        if (hasEnoughData && history) {
+        const trustedHistory = selectTrustedForecastHistory(history);
+        if (trustedHistory.length > 0) {
             return {
-                history: history.map((r) => ({
+                history: trustedHistory.map((r) => ({
                     timestamp: r.timestamp,
-                    power_kw: typeof r.power_kw === 'number' ? r.power_kw : 0,
+                    power_kw: r.power_kw,
                     reactive_power_kw: 0,
                     voltage: typeof r.voltage === 'number' ? r.voltage : 0,
                     current_a: typeof r.current === 'number' ? r.current : 0,
